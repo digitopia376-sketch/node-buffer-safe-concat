@@ -1,44 +1,65 @@
-# Safe Buffer.concat for Node.js
+# node-buffer-safe-concat
 
-Tested Node.js utility — verified before publication (syntax check + executed test).
+`Buffer.concat` that keeps every byte when the destination crosses the 32-bit offset boundary.
 
-# `Buffer.concat` and `Buffer.copy` silently produce invalid results when the operation involves indices equal or greater than 2^32
+## The problem
 
-Issue d'origine : https://github.com/nodejs/node/issues/55422
+Node's native `Buffer` bindings take 32-bit length and offset arguments. With a
+destination larger than 2^32 bytes, `Buffer.concat` and `Buffer.copy` truncate
+those arguments and silently produce a corrupted result instead of throwing.
 
-## Résumé
-Node.js Buffer.concat and Buffer.copy fail silently when indices or lengths involve values >= 2^32 due to internal 32-bit integer truncations in native bindings.
+Tracked upstream: [nodejs/node#55422](https://github.com/nodejs/node/issues/55422)
+— open, labelled `confirmed-bug`.
 
-## Explication
-Root Cause: Node.js relies on internal C++ bindings for Buffer operations that cast lengths and indices into 32-bit unsigned or signed integers. When handling buffers larger than 4GB (2^32 bytes), these values overflow or truncate, leading to incorrect offset calculations and incomplete data reads/writes.
+## Usage
 
-How to Use: Since native Buffer bindings have this architectural limit in Node.js, JavaScript-level workarounds must slice or copy buffers in chunks smaller than 2^32 bytes. The provided safeConcat implementation slices buffers into manageable parts if total length exceeds 32-bit integer boundaries.
+```js
+import { safeConcat } from "node-buffer-safe-concat";
 
-## Utilisation
+const out = safeConcat([a, b]);        // same contract as Buffer.concat
+const padded = safeConcat([a, b], 10); // explicit totalLength, zero-padded
+```
+
+## API
+
+### `safeConcat(list, totalLength?, safeOffset?)`
+
+| Argument | Type | Description |
+| --- | --- | --- |
+| `list` | `Array<Buffer \| Uint8Array>` | Buffers to join. |
+| `totalLength` | `number` (optional) | Result length. Computed from the list when omitted. Larger than the payload → zero-padded; smaller → truncated. Same as `Buffer.concat`. |
+| `safeOffset` | `number` (optional) | Copy boundary. Defaults to `2^32`. Exposed so tests can exercise the slicing path with a small boundary in milliseconds. |
+
+Returns a `Buffer`. Throws `TypeError` for a non-array argument or a non-buffer
+element, `RangeError` for an invalid `totalLength` or `safeOffset`.
+
+### `SAFE_OFFSET`
+
+The default boundary, `2 ** 32`.
+
+## How it works
+
+The destination is allocated once. Each source is copied into a slice of the
+destination whose offset stays below `safeOffset`, so every native `copy` call
+receives an exact 32-bit-safe offset. The result is byte-for-byte identical to
+`Buffer.concat` — the boundary is simply never crossed in a single call.
+
+## Tests
+
 ```bash
-node solution.mjs   # importer les fonctions exportées
-node test.mjs       # exécuter les tests
+npm test   # node --test
 ```
 
-## Tests exécutés avant publication
-```text
-TESTS PASSED
-```
+16 tests covering: equivalence with `Buffer.concat` (empty list, many buffers,
+padded, truncated), the boundary crossing itself, a 64 MiB concatenation, and
+argument validation.
 
+CI runs the suite on Node 20, 22 and 24.
 
-**Qualité vérifiée : 9/10** (syntaxe + tests exécutés avant publication)
+## Compatibility
 
----
+Node.js >= 20.
 
-## Verified source
-Original tested gist: https://gist.github.com/digitopia376-sketch/960159ba37fbde8271001da3d42ebe4b
+## License
 
-## Run the tests
-```bash
-npm test   # or: node test.mjs
-```
-Expected output: `TESTS PASSED`
-
-## Need this adapted to your project?
-I build tested Node.js fixes for clients — first diagnostic free, fixed price before any payment.
-Open a request: https://github.com/digitopia376-sketch/digitopia376-sketch/issues/new?template=client-request.yml
+MIT

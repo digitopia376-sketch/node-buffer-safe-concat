@@ -1,10 +1,32 @@
 {
   "name": "node-buffer-safe-concat",
-  "version": "1.0.0",
+  "version": "1.1.0",
+  "description": "Buffer.concat that keeps every byte when the destination crosses the 32-bit offset boundary (nodejs/node#55422).",
   "type": "module",
-  "private": true,
-  "description": "Safe Buffer.concat for Node.js",
+  "main": "./index.mjs",
+  "exports": {
+    ".": "./index.mjs"
+  },
+  "files": [
+    "index.mjs"
+  ],
   "scripts": {
-    "test": "node test.mjs"
+    "test": "node --test"
+  },
+  "keywords": [
+    "buffer",
+    "concat",
+    "nodejs",
+    "32-bit",
+    "offset",
+    "bug"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/digitopia376-sketch/node-buffer-safe-concat.git"
   }
 }
