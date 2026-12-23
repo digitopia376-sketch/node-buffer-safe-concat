@@ -1,5 +1,7 @@
 # node-buffer-safe-concat
 
+[![npm](https://img.shields.io/npm/v/node-buffer-safe-concat.svg)](https://www.npmjs.com/package/node-buffer-safe-concat)
+
 `Buffer.concat` that keeps every byte when the destination crosses the 32-bit offset boundary.
 
 ## The problem
