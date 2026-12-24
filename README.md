@@ -13,6 +13,14 @@ those arguments and silently produce a corrupted result instead of throwing.
 Tracked upstream: [nodejs/node#55422](https://github.com/nodejs/node/issues/55422)
 — open, labelled `confirmed-bug`.
 
+## Upstream status
+
+- **main (v26.4.0+)**: fixed by [#63828](https://github.com/nodejs/node/pull/63828).
+- **v22.x / v24.x LTS**: backports open as draft PRs
+  [#68568](https://github.com/nodejs/node/pull/68568) (`v22.x-staging`) and
+  [#68580](https://github.com/nodejs/node/pull/68580) (`v24.x-staging`).
+- **npm (this package)**: the workaround for Node 20/22/24 until those land.
+
 ## Usage
 
 ```js
