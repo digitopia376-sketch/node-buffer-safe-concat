@@ -16,10 +16,13 @@ Tracked upstream: [nodejs/node#55422](https://github.com/nodejs/node/issues/5542
 ## Upstream status
 
 - **main (v26.4.0+)**: fixed by [#63828](https://github.com/nodejs/node/pull/63828).
-- **v22.x / v24.x LTS**: backports open as draft PRs
+- **v22.x / v24.x LTS**: still unfixed. Two draft backports,
   [#68568](https://github.com/nodejs/node/pull/68568) (`v22.x-staging`) and
-  [#68580](https://github.com/nodejs/node/pull/68580) (`v24.x-staging`).
-- **npm (this package)**: the workaround for Node 20/22/24 until those land.
+  [#68580](https://github.com/nodejs/node/pull/68580) (`v24.x-staging`), were
+  closed without merge on 2026-12-24 after a maintainer flagged them under the
+  [automation and bots](https://github.com/nodejs/node/blob/main/CONTRIBUTING.md#automation-and-bots)
+  policy. [nodejs/node#55422](https://github.com/nodejs/node/issues/55422) remains open.
+- **npm (this package)**: the workaround for Node 20/22/24 until an LTS fix lands.
 
 ## Usage
 
